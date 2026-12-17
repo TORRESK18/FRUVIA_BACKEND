@@ -1,0 +1,9 @@
+using Microsoft.EntityFrameworkCore.Metadata;
+using Fruvia.Api.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+namespace Fruvia.Api.Data;
+public class AppDb(DbContextOptions<AppDb> options):IdentityDbContext<User,Microsoft.AspNetCore.Identity.IdentityRole<Guid>,Guid>(options) {
+ public DbSet<Verification> Verifications=>Set<Verification>(); public DbSet<LoginEvent> LoginEvents=>Set<LoginEvent>(); public DbSet<Address> Addresses=>Set<Address>(); public DbSet<Product> Products=>Set<Product>(); public DbSet<Order> Orders=>Set<Order>(); public DbSet<OrderEvent> OrderEvents=>Set<OrderEvent>();
+ protected override void OnModelCreating(ModelBuilder b){base.OnModelCreating(b); foreach(var e in b.Model.GetEntityTypes()) foreach(var p in e.GetProperties().Where(p=>p.ClrType==typeof(decimal))) {p.SetPrecision(18);p.SetScale(3);} b.Entity<Product>().HasOne<User>().WithMany().HasForeignKey(x=>x.SellerId).OnDelete(DeleteBehavior.Restrict); b.Entity<Order>().HasOne<User>().WithMany().HasForeignKey(x=>x.BuyerId).OnDelete(DeleteBehavior.Restrict); b.Entity<Order>().HasOne<User>().WithMany().HasForeignKey(x=>x.SellerId).OnDelete(DeleteBehavior.Restrict); b.Entity<Order>().HasMany(x=>x.Lines).WithOne().HasForeignKey(x=>x.OrderId); b.Entity<OrderLine>().HasOne<Product>().WithMany().HasForeignKey(x=>x.ProductId).OnDelete(DeleteBehavior.Restrict); b.Entity<Address>().HasOne<User>().WithMany().HasForeignKey(x=>x.UserId); b.Entity<Verification>().HasOne<User>().WithMany().HasForeignKey(x=>x.UserId); b.Entity<LoginEvent>().HasOne<User>().WithMany().HasForeignKey(x=>x.UserId); b.Entity<OrderEvent>().HasOne<Order>().WithMany().HasForeignKey(x=>x.OrderId); b.Entity<Order>().HasIndex(x=>new{x.BuyerId,x.CreatedAt}); b.Entity<Order>().HasIndex(x=>new{x.SellerId,x.CreatedAt}); }
+}
